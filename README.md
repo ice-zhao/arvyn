@@ -1,4 +1,4 @@
-# gpos
+# corvin
 写个操作系统
 
 build up a new Operating System from scratch.
