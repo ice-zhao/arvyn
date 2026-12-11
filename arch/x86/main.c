@@ -65,20 +65,35 @@ void process2(void) {
 }
 
 void process1(void) {
-    unsigned long start1=jiffies;
-	unsigned long end1=jiffies;
+    /* unsigned long start1=jiffies; */
+	/* unsigned long end1=jiffies; */
 
-	if(!fork()) {       //create second process 2
-		process2();
-    }
+	/* if(!fork()) {       //create second process 2 */
+	/* 	process2(); */
+    /* } */
 
-    for(;;) {
-        end1=jiffies;
-        if(end1 - start1 > 600) {
-            printf("%s\n", "process 1 is running now!");
-            start1 = end1;
-        }
-    }
+    /* for(;;) { */
+    /*     end1=jiffies; */
+    /*     if(end1 - start1 > 600) { */
+    /*         printf("%s\n", "process 1 is running now!"); */
+    /*         start1 = end1; */
+    /*     } */
+    /* } */
+	char line[128];
+	int count;
+
+	for (;;) {
+		printf("%s", "arvyn$ ");
+		count=read(STDIN_FILENO,line,sizeof(line)-1);
+		if (count<0) {
+			printf("%s", "read failed\n");
+			continue;
+		}
+		if (!count)
+			continue;
+		line[count]=0;
+		printf("%s%s", "You entered: ", line);
+	}
 }
 
 /*
@@ -94,6 +109,7 @@ void process0(void) {
 		process1();
     }
 
+	/* init_task that statically defined in schedule.h file */
     for(;;) {
         unsigned long end=jiffies;
         if(end - start0 > 300) {

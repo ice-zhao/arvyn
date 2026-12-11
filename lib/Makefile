@@ -3,7 +3,7 @@ include $(BASE)/arch/$(ARCH)/asm/include/Makefile
 
 obj-lib = lib$(libname).a
 
-objs := errno.o open.o ctype.o dup.o write.o print.o
+objs := errno.o open.o ctype.o dup.o write.o print.o read.o
 
 all: $(obj-lib)
 
@@ -23,6 +23,9 @@ write.o: write.c
 	$(CC) $(CFLAGS) -c $< -o $@
 
 print.o: print.c
+	$(CC) $(CFLAGS) -c $< -o $@
+
+read.o: read.c
 	$(CC) $(CFLAGS) -c $< -o $@
 
 $(obj-lib): $(objs)

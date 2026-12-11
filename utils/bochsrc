@@ -1,6 +1,7 @@
 ###############################################################
 # Configuration file for Bochs
 ###############################################################
+display_library: sdl2
 
 cpu: model=corei7_sandy_bridge_2600k
 
@@ -36,4 +37,4 @@ mouse: enabled=0
 
 # enable key mapping, using US layout as default.
 #keyboard_mapping: enabled=1, map=/usr/share/bochs/keymaps/x11-pc-us.map
-keyboard: keymap=/usr/share/bochs/keymaps/x11-pc-us.map
+keyboard: keymap=/usr/share/bochs/keymaps/sdl2-pc-us.map

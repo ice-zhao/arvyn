@@ -146,6 +146,7 @@ return -1; \
 static int fork(void);
 int open(const char * filename, int flag, ...);
 int dup(int fildes);
+int read(int fildes, char * buf, off_t count);
 int write(int fildes, const char * buf, off_t count);
 
 

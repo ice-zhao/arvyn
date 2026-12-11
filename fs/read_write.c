@@ -7,6 +7,22 @@
 
 extern int rw_char(int rw,int dev, char * buf, int count, off_t * pos);
 
+int sys_read(unsigned int fd,char * buf,int count)
+{
+	struct file * file;
+	struct m_inode * inode;
+
+	if (fd>=NR_OPEN || count <0 || !(file=current->filp[fd]))
+		return -EINVAL;
+	if (!count)
+		return 0;
+	inode=file->f_inode;
+	if (S_ISCHR(inode->i_mode))
+		return rw_char(READ,inode->i_zone[0],buf,count,&file->f_pos);
+	return -EINVAL;
+}
+
+
 int sys_write(unsigned int fd,char * buf,int count)
 {
 	struct file * file;

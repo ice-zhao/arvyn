@@ -210,3 +210,35 @@ void tty_init(void)
 {
 	con_init();
 }
+
+int tty_read(unsigned channel, char * buf, int nr)
+{
+	struct tty_struct * tty;
+	char c, *b=buf;
+
+	if (channel>2 || nr<0)
+		return -EINVAL;
+	if (!nr)
+		return 0;
+	tty=channel+tty_table;
+	while (nr>0) {
+		while (!tty->secondary.data)
+			interruptible_sleep_on(&tty->secondary.proc_list);
+		do {
+			GETCH(tty->secondary,c);
+			if (c==EOF_CHAR(tty)) {
+				tty->secondary.data--;
+				if (b==buf)
+					return 0;
+				return b-buf;
+			}
+			put_fs_byte(c,b++);
+			nr--;
+			if (c==10)
+				tty->secondary.data--;
+		} while (nr>0 && c!=10 && !EMPTY(tty->secondary));
+		if (c==10)
+			break;
+	}
+	return b-buf;
+}

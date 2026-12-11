@@ -7,9 +7,8 @@ typedef int (*crw_ptr)(int rw,unsigned minor,char * buf,int count,off_t * pos);
 
 static int rw_ttyx(int rw,unsigned minor,char * buf,int count,off_t * pos)
 {
-	/* return ((rw==READ)?tty_read(minor,buf,count): */
-	/* 	tty_write(minor,buf,count)); */
-    return tty_write(minor,buf,count);
+	return ((rw==READ)?tty_read(minor,buf,count):
+		tty_write(minor,buf,count));
 }
 
 static crw_ptr crw_table[]={
