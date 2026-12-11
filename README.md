@@ -94,10 +94,12 @@ build up a new Operating System from scratch.
        Keyboard driver
    ![keyboard driver](https://user-images.githubusercontent.com/39359146/150623941-4f5ba464-d7fd-43ce-86e3-7747e25c40ff.PNG)
 
-(7) shell in user space
-    <img width="734" height="481" alt="image" src="https://github.com/user-attachments/assets/fb22577b-8f65-4b5c-936a-62b0b344c6ef" />
 
-   
+(7) shell in user space
+
+<img width="734" height="481" alt="image" src="https://github.com/user-attachments/assets/fb22577b-8f65-4b5c-936a-62b0b344c6ef" />
+
+
 2 Build and Testing
 
   The source code has built and tested on Ubuntu26.04.
