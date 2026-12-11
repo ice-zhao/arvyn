@@ -94,11 +94,13 @@ build up a new Operating System from scratch.
        Keyboard driver
    ![keyboard driver](https://user-images.githubusercontent.com/39359146/150623941-4f5ba464-d7fd-43ce-86e3-7747e25c40ff.PNG)
 
-   
+(7) shell in user space
+    <img width="734" height="481" alt="image" src="https://github.com/user-attachments/assets/fb22577b-8f65-4b5c-936a-62b0b344c6ef" />
+
    
 2 Build and Testing
 
-  The source code has built and tested on Ubuntu24.04.
+  The source code has built and tested on Ubuntu26.04.
   
   gcc >= 14.0.1
   
@@ -106,23 +108,23 @@ build up a new Operating System from scratch.
   
   make >= 4.3
   
-  bochs == 2.6.9
+  bochs >= 2.6.9
   
   bash >= 5.2.21
   
   
   2.1 Build commands
   
-      git clone https://github.com/ice-zhao/gpos.git
+      git clone https://github.com/ice-zhao/arvyn.git
       
-      cd gpos
+      cd arvyn
       
       make
       
-  2.2 Run GPOS
+  2.2 Run Arvyn
   
-      under gpos folder, run script:
+      under arvyn folder, run script:
       
-      ./utils/rungpos.sh
+      ./utils/run.sh
       
       
