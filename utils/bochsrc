@@ -1,7 +1,7 @@
 ###############################################################
 # Configuration file for Bochs
 ###############################################################
-display_library: sdl2
+display_library: x
 
 cpu: model=corei7_sandy_bridge_2600k
 
@@ -10,6 +10,7 @@ megs: 64
 
 # filename of ROM images
 romimage: file=/usr/share/bochs/BIOS-bochs-latest
+vga: extension=vbe
 vgaromimage: file=/usr/share/bochs/VGABIOS-lgpl-latest
 
 # what disk images will be used
@@ -36,5 +37,5 @@ boot: disk,floppy
 mouse: enabled=0
 
 # enable key mapping, using US layout as default.
-#keyboard_mapping: enabled=1, map=/usr/share/bochs/keymaps/x11-pc-us.map
-keyboard: keymap=/usr/share/bochs/keymaps/sdl2-pc-us.map
+# keyboard_mapping: enabled=1, map=/usr/share/bochs/keymaps/x11-pc-us.map
+keyboard: keymap=/usr/share/bochs/keymaps/x11-pc-us.map

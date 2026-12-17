@@ -1,6 +1,7 @@
 #floppy bootloader: where loader is loaded
 .equ    BaseOfStack,     0x7c00    /* Stack base address, inner */
 .equ    BaseOfLoader,     0x9000
+.equ    BaseOfVgaData,     0x8000
 .equ    OffsetOfLoader,     0x400
 .equ    LOADER_PHY_ADDR,    (BaseOfLoader * 0x10)
 .equ    BaseOfKernel,       0x1000
@@ -12,6 +13,9 @@
 
 #machine data
 .equ    memory_size_offset,    0x200
+.equ	vga_phy_addr_offset,	0x20C
+
 .equ    memory_size_addr,   (LOADER_PHY_ADDR + memory_size_offset)
+.equ	vag_phy_addr,  (LOADER_PHY_ADDR + vga_phy_addr_offset)
 
 .equ	KERNEL_START_ADDRESS,	(0x800000)

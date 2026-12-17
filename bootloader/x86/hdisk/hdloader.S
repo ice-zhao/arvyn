@@ -35,6 +35,7 @@ _start:
 
     /* Clear screen */
     call clear_screen
+	#call display_vga_mode		/*for debug*/
 
     /* show loading string */
     mov $0, %dh
@@ -224,7 +225,7 @@ DispMemInfo:
     cmp $0, %edx
     jnz .part1
 	call	DispReturn		#printf("\n");
-    cmp $1, (dwType)
+    cmpl $1, (dwType)
     jne .part2
     movl (dwBaseAddrLow), %eax
     addl (dwLengthLow), %eax
@@ -453,6 +454,7 @@ FAST_ENABLE_A20LINE:
     pop %ax
     ret
 
+    .code16
 clear_screen:
 	    mov     $0x0600,%ax   /* %ah=6, %al=0 */
 	    mov     $0x0700,%bx   /* Black white */
@@ -461,23 +463,191 @@ clear_screen:
 	    int     $0x10         /* BIOS int 10h, ah=6: Initialize screen */
         ret
 
+    .code16
+display_vga_mode:
+	push %es	/* store %es */
+	xorw %ax, %ax
+
+	/*
+	command 0x4F00 to get VbeInfoBlock of VBE controller, save it to es:di 0x8000:0000
+	*/
+	movw $BaseOfVgaData, %ax
+	movw %ax, %es
+	movw $0, %di
+
+	movw $0x4F00, %ax
+	int $0x10
+
+	cmpw $0x004F, %ax	/* if BIOS success, return 0x004F */
+	jne no_vesa
+
+	call check_signature
+	cmpw $0, %ax
+	jne no_vesa
+
+	#movb $5, %dh
+	#call DispStrRealMode
+	# --------------------------
+    # 2. 从 VbeInfoBlock 取出【模式列表远指针】
+    # VbeInfoBlock 偏移 14：ModeListPtr（偏移字 + 段字）
+    # 结构偏移：
+    # 0: 签名 char[4]
+    # 4: VBE version word
+    # 6: OEM 字符串远指针
+    # 10: 能力标志 dword
+    # 14: 模式列表远指针 (off, seg)
+    # --------------------------
+	movw %es:14(%di), %bx    # 偏移
+    movw %es:16(%di), %ax    # 段
+	movw %ax, %es
+    movw %bx, %si        # es:si = 模式列表起始
+
+	# --------------------------
+    # 3. 遍历模式列表：每个元素是 2 字节模式号
+    # 读到 0xffff 代表列表结束
+    # --------------------------
+	mov $BaseOfVgaData, %ax
+	mov %ax, %es
+	mov $0xB0, %di	 # es:di 0x8000:00b0
+
+	/* set curosr to line: 0 and col: 0 */
+	movw $0, %dx	#line 0, col: 0
+	movb $0x02, %ah	#adjust curosr
+	movb $0, %bh	#page number 0
+	int $0x10
+
+loop_modes:
+	movw %es:(%si), %bx
+	cmpw $0xffff, %bx
+	je mode_done
+
+	call print_bx		#for debug
+
+	addw $2, %si
+	jmp loop_modes
+mode_done:
+	pop %es
+	ret
+no_vesa:
+	jmp .
+
+check_signature:
+	movb %es:(%di), %al
+    cmpb $'V', %al
+    jne sig_fail
+
+	movb %es:1(%di), %al
+    cmpb $'E', %al
+    jne sig_fail
+
+    movb %es:2(%di), %al
+    cmpb $'S', %al
+    jne sig_fail
+
+    movb %es:3(%di), %al
+    cmpb $'A', %al
+    jne sig_fail
+
+sig_ok:
+    xor %ax, %ax   # ZF = 1，success
+    ret
+
+sig_fail:
+    or $1, %ax     # ZF = 0，fail
+    ret
+
+	/*
+	movw $0x4F01, %ax	# query ModeInfoBlock
+	movw $0x011B, %cx	# cx = mode number
+	#movw %bx, %cx
+	int $0x10
+	cmpw $0x004F, %ax
+	jne bad_mode
+
+	movw %es:0x12(%di), %ax
+	cmpw $1280, %ax
+	jne bad_mode
+	movw %es:0x14(%di), %ax
+	cmpw $1024, %ax
+	#je mode_done	#video can support 1280 x 1024
+	movw %es:0x28(%di), %ax    # 低 16 位
+	movw %es:0x2A(%di), %dx    # 高 16 位
+	movw $BaseOfLoader, %bx
+	movw %bx, %es
+	movw %ax, %es:vga_phy_addr_offset
+	movw %dx, %es:vga_phy_addr_offset+2
+	*/
+
+/*
+	movw $0x4F02, %ax
+	movw $(0x4000 | 0x11B), %bx
+	int $0x10
+	cmpw $0x004F, %ax
+	jne bad_mode
+*/
+
+
+	# --------------------------
+	# 子程序：print_bx，把 bx 十六进制打印出来
+	# --------------------------
+print_bx:
+    push %ax
+    push %cx
+    push %dx
+    push %si
+    movw $4, %cx
+print_nibble:
+    rolw $4, %bx
+    movw %bx, %ax
+    andw $0xF, %ax
+    cmpb $10, %al
+    jb num_digit
+    addb $'A'-10, %al
+    jmp print_char
+num_digit:
+    addb $'0', %al
+print_char:
+	push %bx
+    movb $0x0e, %ah
+    movw $0x07, %bx
+    int $0x10
+	pop %bx
+    dec %cx
+    jnz print_nibble
+
+    # 空格分隔
+    movb $' ', %al
+    movb $0x0e, %ah
+    movw $0x07, %bx
+    int $0x10
+
+    pop %si
+    pop %dx
+    pop %cx
+    pop %ax
+    ret
+
+
+
 
 /* ==================================================================
    String table
 */
 KernelFileName:     .asciz  "KERNEL  BIN"        /* File name */
-.equ    MessageLength,   9
-LoadMessage:        .ascii    "Loading  "        /* index 0 */
-Message1:           .ascii    "         "        /* index 1 */
-Message2:           .ascii    "	Ready.  "        /* index 2 */
-Message3:           .ascii    "No KERNEL"        /* index 3 */
-Message4:           .ascii    "Too Large"        /* index 4 */
+.equ    MessageLength,   16
+LoadMessage:        .ascii    "Loading         "        /* index 0 */
+Message1:           .ascii    "                "        /* index 1 */
+Message2:           .ascii    "	Ready.         "        /* index 2 */
+Message3:           .ascii    "No KERNEL       "        /* index 3 */
+Message4:           .ascii    "Too Large       "        /* index 4 */
+SupportVEGA:		.ascii	  "Support VEGA    "		/* index 5 */
 
 /* ==================================================================
    Routine: DispStrRealMode
    Action: Display a string, string index stored in %dh
 */
 DispStrRealMode:
+	push	%es
     mov     $MessageLength, %ax
     mul     %dh
     add     $LoadMessage,%ax
@@ -486,9 +656,11 @@ DispStrRealMode:
     mov     %ax,%es               /* ES:BP= string address */
     mov     $MessageLength,%cx    /* String length */
     mov     $0x1301,%ax           /* ah = 0x13, al = 0x01(W) */
-    mov     $0x07,%bx             /* PageNum 0(bh = 0), bw(bl= 0x07)*/
-    mov     $0,%dl                /* Start row and column */
+    mov     $0x07,%bx             /* PageNum 0(bh = 0), bw(bl= 0x7)*/
+    mov     $0,%dh                /* Start row */
+	mov		$0,%dl				  /* Start column */
     int     $0x10                 /* BIOS INT 10h, display string */
+	pop		%es
     ret
 
 /* ==================================================================
